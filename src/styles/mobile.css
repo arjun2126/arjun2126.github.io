@@ -583,7 +583,8 @@
   min-height: 47px;
   padding: 7px 4px 4px;
   border-radius: 8px;
-  font-size: 8.5px;
+  font-size: 11px;
+  line-height: 1.25;
   font-weight: 500;
   color: var(--ink-faint);
   transition:
@@ -641,11 +642,11 @@
 }
 
 .project-article--document .project-hero__copy h1 {
-  font-size: clamp(46px, 13vw, 60px);
+  font-size: clamp(31px, 8.8vw, 48px);
 }
 
 .project-article--document .project-hero__tagline {
-  font-size: 23px;
+  font-size: 17px;
 }
 
 .project-article--document .project-hero__summary {
@@ -899,7 +900,7 @@
 }
 
 .about-content--document .about-hero__copy h1 {
-  font-size: clamp(43px, 11.8vw, 54px);
+  font-size: clamp(31px, 8.8vw, 48px);
 }
 
 .about-content--document .about-hero__copy p {
@@ -934,7 +935,7 @@
 }
 
 .contact-content--document .contact-hero h1 {
-  font-size: clamp(45px, 12vw, 56px);
+  font-size: clamp(31px, 8.8vw, 48px);
 }
 
 .contact-content--document .contact-hero > p {
@@ -982,13 +983,27 @@
   max-height: 64vh;
 }
 
+@media (max-width: 900px) {
+  .gallery__expand {
+    opacity: 1;
+    transform: none;
+  }
+
+  .gallery__caption,
+  .lightbox__controls button {
+    font-size: 13px;
+  }
+
+  .lightbox__close,
+  .lightbox__controls button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 370px) {
   .m-header {
     padding-inline: 14px;
-  }
-
-  .m-header__nav a:first-child {
-    display: none;
   }
 
   .m-hero h1 {

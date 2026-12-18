@@ -12,9 +12,14 @@ An interactive, macOS-inspired portfolio for Arjun Subramanya. The desktop prese
 
 Built with React 19, TypeScript, Vite, and CSS. No production backend, authentication, database, paid service, or external font CDN.
 
-![ArjunOS desktop after the recruiter-readiness polish at 1600 × 1000](docs/screenshots/polish-desktop-1600.png)
+![ArjunOS desktop with Featured Projects and the recruiter and Salesforce companions](docs/screenshots/premium/after-1440-home.png)
 
-[Before/after visual comparison](docs/screenshots/polish-before-after-1600.png)
+[Desktop and mobile comparison captures](docs/screenshots/premium/)
+
+On desktop, use **⌘K** or **Ctrl+K** for portfolio search. Arrow keys select a result,
+Enter opens it and Escape returns to the previous control. Use **/** inside Projects to filter
+the index. Double-click a title bar to maximize or restore. **Window → Restore all windows**
+recovers minimized apps. Recruiter Mode links directly to `/recruiter/` on desktop and mobile.
 
 ## Run it locally
 

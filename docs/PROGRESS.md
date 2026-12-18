@@ -1,5 +1,125 @@
 # Persistent progress
 
+## Premium release preflight — 18 December 2026
+
+The owner subsequently cleared the public release with the existing publication-safe Dock
+icons. The visual prototype uses 11 extracted Apple application icons in an external,
+loopback-only overlay and remains local. The shipping tree and `dist` do not contain the
+overlay or extracted artwork. Apple's
+[trademark and copyright guidelines](https://www.apple.com/legal/intellectual-property/guidelinesfor3rdparties.html)
+require express written licensing for website use of Apple-owned icons. No permission covering
+this site was established. Recommended clearance: use Apple's
+[Rights and Permissions form](https://www.apple.com/legal/intellectual-property/rightsandpermissions.html)
+to request public website and repository distribution rights for all 11 icons, or obtain
+explicit owner approval for a new original or appropriately licensed Dock set.
+
+- Patched Vite 6.4.5 → 6.4.6 and transitive semver 6.3.1 → 6.3.2 / 7.8.5 → 7.8.6.
+  Lockfile only, no force or major upgrades. `npm audit` reports zero vulnerabilities.
+- New build: 22 HTML routes, eight project pages, 89 reviewed source/assets. Type check,
+  152 unit/API tests, 58 browser tests with no retries, Studio workflow and Git
+  audit passed. Axe reported no violations on Home, Recruiter Mode, Certifications and Northgate
+  at 1440 × 900 and 390 × 844. Existing suite exercised Dock/windows, Spotlight, all four
+  certificates, all 21 Northgate platform images, and the production résumé download.
+- Complete release review was cleared after fixing four issues and adding browser
+  regressions: resize during a drag, reopening Projects from a case study, companion
+  refitting after closing Recruiter Mode, and menu focus after window actions.
+- Patched candidate available locally at `http://127.0.0.1:4396/`. Preflight verified the
+  previously deployed `1c65983` still served all 25 approved gallery and credential assets
+  byte-for-byte and returned a valid résumé PDF.
+
+## Native system typography — 18 December 2026, local only
+
+The premium redesign and typography are together in the working tree on
+`feature/premium-desktop`, based on `1c65983`. GitHub showed no open PR and no pending
+Pages run; the latest successful deployment is still `main` at `1c65983`. The refreshed
+local production build at `http://127.0.0.1:4196/` is the candidate to review. The
+loopback-only Apple-icon prototype at `http://127.0.0.1:4296/` now serves the same
+hashed CSS/JS with its separate icon overlay. No Apple icon artwork enters Git or `dist`.
+
+The UI and static fallback use browser system fonts; technical text uses the system monospace
+stack. Shared control and title metrics keep the shell aligned, and document titles and project
+taglines use a readable sans-serif hierarchy. Existing decorative artwork and generated
+résumé typography retain their open fonts. No Apple font files are bundled.
+
+- `docs/screenshots/typography/`: before/after Chromium captures at 1440 × 900 and 390 × 844
+  of Home, Northgate, Certifications and Recruiter Mode, plus desktop Spotlight.
+- Chromium confirmed `.SF NS` as the actual local heading font. Six routes checked from
+  320px through 1440px for width, including long project titles, sidebar and tab labels.
+  Axe returned no violations on Home, Northgate, Certifications and Recruiter Mode at both
+  requested sizes. Mobile uses browser emulation rather than physical iOS.
+- `npm run check`, `npm test` (152), `npm run build`, `npm run test:studio` and
+  `CI=1 npm run test:e2e -- --retries=0` (54) passed. Both résumé PDF pages match the
+  previous build’s extracted text; the browser suite verified the actual download and galleries.
+- Independent review found oversized static headings and clipped Gotcare evidence text at 320px.
+  Removed the fixed narrow-screen heading sizes, scaled and wrapped evidence values, and added
+  a no-JavaScript browser regression. Final 320px captures are `after-320-static-*.png`.
+- Static pages also used the system stack at 390px with JavaScript disabled. The content
+  audit passed in a temporary Git index; the actual index was untouched.
+- Ready for inclusion in the premium release candidate after owner approval and remote PR
+  verification. No commit, push, merge, workflow dispatch or deployment.
+
+## Icon refinement — 18 December 2026, local only
+
+Replaced the multicolored Dock backgrounds with graphite tiles and ten original layered SVGs.
+White dot = open, hollow dot = minimized, blue bar = active. Refined sidebar, menu and mobile
+navigation glyphs with existing Lucide components. Before/after Chromium screenshots at
+1440 × 900 and 390 × 844 plus Dock crops: `docs/screenshots/icons/`.
+
+`npm run check`, `npm test` (152), `npm run build`, `npm run test:studio` and
+`CI=1 npm run test:e2e -- --retries=0` (53) passed. Additional production-preview checks
+covered hover magnification, tooltip, window indicators, keyboard restore, Recruiter Mode,
+sidebar navigation, Spotlight focus return and mobile Skills navigation. Independent visual
+and source review found no regressions.
+
+## Premium desktop — local review, 18 December 2026
+
+Branch `feature/premium-desktop` starts at fetched `origin/main` (`1c65983`), whose tree matched
+the Northgate workspace at `12b9e8e`. Preserved the pre-existing local PR #7 release note below.
+No publication, remote write, dependency change, content edit or approval change.
+
+**Brief:** Polish the existing React desktop and mobile documents for Salesforce recruiters.
+Keep the wallpaper, portrait, approved content, local Studio, routing and publication boundaries.
+Accept when Northgate is visible before Skills and Certifications, recruiting is one click away,
+keyboard and window actions work, the generated PDF downloads, and the checks below pass.
+
+### Visual review
+
+Playwright Chromium, actual loopback Vite before and production preview after. Files in
+`docs/screenshots/premium/` use `{before,after}-{1440,390}-{home,recruiter,northgate,certs}.png`,
+at 1440 × 900 and 390 × 844. Additional `after` states: `dragged`, `skills`, `spotlight`,
+`northgate-viewer` and `certificate-viewer` (both viewers at both sizes).
+
+| Goal | Baseline | Reviewed result |
+| --- | --- | --- |
+| Finder navigation | Repeated branding, blank 34px main bar, purple tint | 34px menu with active title, consistent 40px graphite title bars, grouped scrolling sidebar |
+| Project visibility | Repeated headline, skills and credentials pushed projects below fold | One headline; complete Northgate and Vantage cards visible immediately; intro retained with Skills |
+| Scannable recruiting | Third action wrapped, small sequential summaries | One desktop action row, larger type, selected work and credentials side by side |
+| Phone navigation | Repeated introduction, separate count grid, Recruiter hidden below 371px | Document layout, condensed counts and visible Recruiter link at 320px, Northgate preview in first 390px viewport |
+| Recoverable windows | Drag could strand controls, stale restore bounds | Bounded drag, keyboard raises active window, compact companions recover on widening, Dock tracks focus |
+| Gallery legibility | Low contrast mobile verification note and viewer issuer | Darkened mobile note, brighter viewer metadata, larger close and navigation targets |
+
+### Checks
+
+- `npm run check`, `npm test`: passed, 152 unit/API tests across 13 files.
+- `npm run content:validate`, `npm run build`: 89 reviewed assets/source entries, 22 HTML routes,
+  21 public routes, 8 projects, links, canonical metadata, sitemap, custom 404 and two-page A4 résumé.
+- `CI=1 npm run test:e2e -- --retries=0`: 53 passed on final run. First run caught the search
+  trigger label mismatch and hidden certificate window subtitle; corrected both in the UI.
+  Includes axe WCAG 2/2.1 A/AA, direct routes, reduced motion, window lifecycle, keyboard search,
+  four certificate previews and all 21 Northgate platform captures across six groups. Actual
+  recruiter download matched the generated PDF byte-for-byte. Additional Chromium touch checks
+  opened and closed both viewers. No page or console errors on the captured interaction paths.
+- `npm run test:studio`: isolated authoring/upload/save/restart/build passed. Reviewed content and
+  approvals unchanged. `python3 scripts/audit-staged.py --tree --history` passed on the base/history.
+- Independent reviewer reproduced offscreen selection after filtering and lost return focus from
+  a transient menu. Fixed both, added regressions, and reviewer verified fixes and Projects search.
+- `npm audit` reported two existing dependency advisories (critical Vite, moderate semver).
+  Keep servers on loopback. Dependency remediation is separate from this UI work.
+  Phone checks use browser emulation, not physical iOS. Automated checks are not a WCAG certification.
+
+Preview: `npm run preview -- --port 4196 --strictPort` after build for real PDF downloads;
+`npm run dev -- --port 5196 --strictPort` for local authoring. No push, merge or deployment.
+
 ## PR #7 resize remediation — 12 November 2026
 
 Owner authorized diagnosing the failed resize gate, fixing its actual cause (or a tolerance only if proven harmless rounding), rerunning full checks, independent review and conditional PR merge/deployment. No numeric tolerance was added. The original CI log establishes a 960.5-pixel measurement but does not capture animation/listener timing, so its exact cause is not asserted as proven.

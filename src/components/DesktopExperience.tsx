@@ -66,31 +66,23 @@ export function DesktopExperience({ route }: { route: Route }) {
   };
 
   const openApp = (app: AppRoute) => {
+    const win = windows.find((entry) => entry.id === app);
+    const onProjectsRoute = route.kind === 'home' || (route.kind === 'app' && route.app === 'projects');
+    if (app === 'projects' && (!onProjectsRoute || !win)) {
+      navigate('/');
+      return;
+    }
+    if (win?.minimized && !win.autoMinimized) {
+      setWindows((current) => restoreWindow(current, app));
+      return;
+    }
     if (app === 'projects') {
-      if (route.kind !== 'home') {
-        navigate('/');
-        return;
-      }
-      const win = windows.find((entry) => entry.id === 'projects');
-      if (!win) {
-        navigate('/');
-        return;
-      }
-      if (win.minimized) {
-        setWindows((current) => restoreWindow(current, 'projects'));
-        return;
-      }
       focus('projects');
       return;
     }
 
-    const win = windows.find((entry) => entry.id === app);
     const current = route.kind === 'app' && route.app === app;
     if (current && win) {
-      if (win.minimized) {
-        setWindows((currentWindows) => restoreWindow(currentWindows, app));
-        return;
-      }
       focus(app);
       return;
     }
@@ -106,11 +98,12 @@ export function DesktopExperience({ route }: { route: Route }) {
     <div className="desktop">
       <Wallpaper />
       <MenuBar
+        activeTitle={active ? windowTitle(active) : 'Desktop'}
         onMinimizeAll={() =>
-          setWindows((current) => current.map((win) => ({ ...win, minimized: true })))
+          setWindows((current) => current.map((win) => ({ ...win, minimized: true, autoMinimized: false })))
         }
         onRestoreAll={() =>
-          setWindows((current) => current.map((win) => ({ ...win, minimized: false })))
+          setWindows((current) => current.map((win) => ({ ...win, minimized: false, autoMinimized: false })))
         }
       />
       <main className="desktop-stage" id="main-content" aria-label="ArjunOS desktop">
@@ -148,7 +141,7 @@ export function DesktopExperience({ route }: { route: Route }) {
           </div>
         ) : null}
 
-        <Dock windows={windows} route={route} onOpen={openApp} />
+        <Dock windows={windows} active={active} onOpen={openApp} />
       </main>
     </div>
   );

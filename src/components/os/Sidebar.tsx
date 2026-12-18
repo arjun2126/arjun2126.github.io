@@ -19,7 +19,7 @@ import { featuredProjects, projects } from '../../content/projects';
 import type { Route } from '../../lib/router';
 import { AppLink, useNavigation } from '../../lib/navigation';
 import { isLocalEnvironment } from '../../lib/local';
-import { OsMark } from './parts';
+import { Fragment } from 'react';
 
 interface NavItem {
   key: string;
@@ -56,27 +56,25 @@ export function Sidebar() {
 
   return (
     <aside className="os-sidebar">
-      <AppLink href="/" className="os-sidebar__brand">
-        <OsMark size="md" />
-        <span>ArjunOS</span>
-      </AppLink>
-
       <nav className="os-sidebar__nav" aria-label="ArjunOS applications">
+        <span className="os-sidebar__heading">Favorites</span>
         {nav.map((item) => {
           const Icon = item.icon;
           return (
-            <AppLink
-              key={item.key}
-              href={item.href}
-              className={`os-sidebar__link${active === item.key ? ' is-active' : ''}`}
-              aria-current={active === item.key ? 'page' : undefined}
-            >
-              <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
-              <span className="os-sidebar__label">{item.label}</span>
-              {item.locked ? (
-                <Lock className="os-sidebar__lock" size={13} aria-label="Local only" />
-              ) : null}
-            </AppLink>
+            <Fragment key={item.key}>
+              {item.key === 'experience' && <span className="os-sidebar__heading">Profile</span>}
+              <AppLink
+                href={item.href}
+                className={`os-sidebar__link${active === item.key ? ' is-active' : ''}`}
+                aria-current={active === item.key ? 'page' : undefined}
+              >
+                <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
+                <span className="os-sidebar__label">{item.label}</span>
+                {item.locked ? (
+                  <Lock className="os-sidebar__lock" size={13} aria-label="Local only" />
+                ) : null}
+              </AppLink>
+            </Fragment>
           );
         })}
       </nav>

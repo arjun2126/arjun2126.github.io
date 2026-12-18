@@ -7,7 +7,7 @@ import {
   Github,
   Home,
   Mail,
-  Sparkles,
+  Layers,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -73,7 +73,7 @@ function MobileTabBar({ route }: { route: Route }) {
     { tab: 'home', href: '/', label: 'Home', icon: Home },
     { tab: 'work', href: '/#work', label: 'Work', icon: FolderOpen },
     { tab: 'resume', href: '/resume/', label: 'Résumé', icon: FileText },
-    { tab: 'skills', href: '/skills/', label: 'Skills', icon: Sparkles },
+    { tab: 'skills', href: '/skills/', label: 'Skills', icon: Layers },
     { tab: 'contact', href: '/contact/', label: 'Contact', icon: Mail },
   ];
 
@@ -89,7 +89,7 @@ function MobileTabBar({ route }: { route: Route }) {
             className={`m-tab${active ? ' is-active' : ''}`}
             aria-current={active ? 'page' : undefined}
           >
-            <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
+            <Icon size={19} strokeWidth={active ? 2.1 : 1.7} aria-hidden="true" />
             <span>{item.label}</span>
           </AppLink>
         );
@@ -134,32 +134,18 @@ function MobileHome() {
   const filtering = hasActiveFilters(filters);
   const filtered = searchProjects(projects, filters);
   const salesforceCount = projects.filter((project) => project.category === 'Salesforce').length;
-  const intro = (
-    <>
-      <p className="m-hero__headline">{hero.headline}</p>
-      <p className="m-hero__statement">{profile.headline}</p>
-      <p className="m-hero__body">{profile.intro}</p>
-    </>
-  );
 
   return (
     <div className="m-home">
       <section className="m-hero" aria-labelledby="mobile-hero-title">
-        <p className="eyebrow">Independent software portfolio</p>
-        <h1 id="mobile-hero-title" aria-label={`Hi, I'm ${profile.name}.`}>
-          <span className="m-hero__greeting" aria-hidden="true">{hero.greeting}</span>
-          <span className="m-hero__name" aria-hidden="true">{profile.name}.</span>
-        </h1>
-        {profile.photo ? (
-          <div className="m-hero__identity">
-            <div className="m-hero__portrait">
-              <Portrait />
-            </div>
-            <div className="m-hero__intro">{intro}</div>
-          </div>
-        ) : (
-          intro
-        )}
+        <div className="m-hero__identity">
+          <div className="m-hero__portrait"><Portrait /></div>
+          <h1 id="mobile-hero-title" aria-label={`Hi, I'm ${profile.name}.`}>
+            <span className="m-hero__greeting" aria-hidden="true">{hero.greeting}</span>
+            <span className="m-hero__name" aria-hidden="true">{profile.name}.</span>
+          </h1>
+        </div>
+        <p className="m-hero__headline">{hero.headline}</p>
         <div className="m-hero__actions">
           <AppLink href="/#work" className="button button--primary">
             See the work
@@ -169,37 +155,12 @@ function MobileHome() {
             View résumé
           </AppLink>
         </div>
-        <div className="m-disciplines" aria-label="Disciplines">
-          <div>
-            <span>01</span>
-            <strong>Salesforce</strong>
-            <span>{salesforceCount} projects</span>
-          </div>
-          <div>
-            <span>02</span>
-            <strong>Apple</strong>
-            <span>1 project</span>
-          </div>
-          <div>
-            <span>03</span>
-            <strong>Analytics</strong>
-            <span>1 project</span>
-          </div>
-          <div>
-            <span>04</span>
-            <strong>Backend</strong>
-            <span>2 projects</span>
-          </div>
-        </div>
       </section>
 
       <section className="m-section" id="work" aria-labelledby="mobile-work-title">
         <div className="m-section__head">
-          <span className="eyebrow">Selected work</span>
-          <h2 id="mobile-work-title">
-            The work, <em>in public.</em>
-          </h2>
-          <p>Four case studies, plus four more repositories. Search or filter by discipline.</p>
+          <h2 id="mobile-work-title">{filtering ? 'Project results' : 'Featured Projects'}</h2>
+          <p>{salesforceCount} Salesforce · 1 Apple · 1 Analytics · 2 Backend</p>
         </div>
 
         <ProjectFilterBar
@@ -309,6 +270,7 @@ function MobileHome() {
           <h2 id="mobile-skills-title">
             A toolkit you can <em>trace.</em>
           </h2>
+          <p>{profile.intro}</p>
         </div>
         <div className="m-skill-groups">
           {skillGroups.map((group) => (

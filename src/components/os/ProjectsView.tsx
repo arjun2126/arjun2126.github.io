@@ -20,11 +20,7 @@ export function ProjectsView() {
         target?.tagName === 'TEXTAREA' ||
         target?.tagName === 'SELECT' ||
         target?.isContentEditable;
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        searchRef.current?.focus();
-        searchRef.current?.select();
-      } else if (event.key === '/' && !typing) {
+      if (event.key === '/' && !typing) {
         event.preventDefault();
         searchRef.current?.focus();
       }

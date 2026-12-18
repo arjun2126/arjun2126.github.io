@@ -6,7 +6,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react';
-import type { Rect, WindowState } from '../lib/windows';
+import { DOCK_SPACE, type Rect, type WindowState } from '../lib/windows';
 
 interface WindowFrameProps {
   win: WindowState;
@@ -28,6 +28,8 @@ interface DragStart {
   startX: number;
   startY: number;
   rect: Rect;
+  stageWidth: number;
+  stageHeight: number;
 }
 
 export function WindowFrame({
@@ -56,34 +58,45 @@ export function WindowFrame({
     if (autoFocus && !win.minimized) frameRef.current?.focus({ preventScroll: true });
   }, [autoFocus, win.minimized]);
 
+  useEffect(() => {
+    if (!dragRef.current || dragRef.current.rect === win.rect) return;
+    // A viewport refit owns the new geometry; discard any preview from the old viewport.
+    dragRef.current = null;
+    setDragging(false);
+    setDragRect(null);
+  }, [win.rect]);
+
   const beginDrag = (event: ReactPointerEvent<HTMLElement>) => {
     if (win.maximized) return;
     if ((event.target as HTMLElement).closest('button, a, input, select, textarea, [data-no-drag]')) return;
     if (event.button !== 0) return;
+    const stage = frameRef.current?.parentElement?.getBoundingClientRect();
+    if (!stage) return;
     dragRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
       rect: win.rect,
+      stageWidth: stage.width,
+      stageHeight: stage.height,
     };
     latestRect.current = win.rect;
     setDragging(true);
-    onFocus();
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   };
 
   const moveDrag = (event: ReactPointerEvent<HTMLElement>) => {
     const start = dragRef.current;
-    if (!start) return;
+    if (!start || start.pointerId !== event.pointerId) return;
     const stage = frameRef.current?.parentElement?.getBoundingClientRect();
-    if (!stage) return;
+    if (!stage || stage.width !== start.stageWidth || stage.height !== start.stageHeight) return;
     const nextX = Math.min(
-      Math.max(start.rect.x + event.clientX - start.startX, 48 - start.rect.width * 0.72),
-      stage.width - 180,
+      Math.max(start.rect.x + event.clientX - start.startX, 0),
+      Math.floor(stage.width - start.rect.width),
     );
     const nextY = Math.min(
       Math.max(start.rect.y + event.clientY - start.startY, 0),
-      stage.height - 54,
+      Math.floor(stage.height - DOCK_SPACE - start.rect.height),
     );
     const next = { ...start.rect, x: Math.round(nextX), y: Math.round(nextY) };
     latestRect.current = next;
@@ -91,10 +104,15 @@ export function WindowFrame({
   };
 
   const endDrag = (event: ReactPointerEvent<HTMLElement>) => {
-    if (!dragRef.current) return;
+    const start = dragRef.current;
+    if (!start || start.pointerId !== event.pointerId) return;
     dragRef.current = null;
     setDragging(false);
-    if (latestRect.current) onMove(latestRect.current);
+    const stage = frameRef.current?.parentElement?.getBoundingClientRect();
+    if (latestRect.current && event.type === 'pointerup' && start.rect === win.rect &&
+        stage?.width === start.stageWidth && stage.height === start.stageHeight) {
+      onMove(latestRect.current);
+    }
     setDragRect(null);
     try {
       (event.currentTarget as HTMLElement).releasePointerCapture(event.pointerId);
@@ -132,6 +150,7 @@ export function WindowFrame({
       inert={win.minimized || undefined}
       tabIndex={-1}
       onPointerDown={onFocus}
+      onFocus={onFocus}
       data-window={win.id}
     >
       <header
@@ -140,6 +159,7 @@ export function WindowFrame({
         onPointerMove={moveDrag}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
+        onLostPointerCapture={endDrag}
         onDoubleClick={(event) => {
           if ((event.target as HTMLElement).closest('button')) return;
           onMaximize();
@@ -176,7 +196,7 @@ export function WindowFrame({
         </div>
 
         {plain ? (
-          <div className="window__plain-spacer" />
+          <span className="window__title">ArjunOS</span>
         ) : (
           <div className="window__title-group">
             <span className="window__title" id={titleId}>
