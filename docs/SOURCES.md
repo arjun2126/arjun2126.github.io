@@ -1,5 +1,12 @@
 # Verified sources
 
+## Kora Dock artwork — 18 December 2026
+
+- [Kora `ff8ee3c`](https://github.com/bikass/kora/tree/ff8ee3ce96b7a7a27fb9db8a2c872840bb05a96e),
+  with [GPLv3 licensing declared upstream](https://github.com/bikass/kora/blob/ff8ee3ce96b7a7a27fb9db8a2c872840bb05a96e/README.md#license).
+  The source SVGs are unmodified; local filenames and the upstream mapping are documented
+  in [`public/dock/NOTICE.txt`](../public/dock/NOTICE.txt).
+
 ## Premium release preflight — 18 December 2026
 
 - [Apple trademark and copyright guidelines](https://www.apple.com/legal/intellectual-property/guidelinesfor3rdparties.html),

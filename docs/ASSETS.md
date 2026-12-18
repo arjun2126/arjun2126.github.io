@@ -15,7 +15,7 @@ The old original vector `public/wallpaper-sierra.svg` remains in the repository 
 
 ## Interface assets
 
-All menu-bar, Dock, window-control, app-mark and project-poster graphics are original CSS/SVG components written for ArjunOS. No Apple wallpaper, app icon, system font file, screenshot or other proprietary macOS asset is bundled. The interface imitates macOS interaction patterns rather than redistributing Apple artwork.
+Menu-bar, window-control, app-mark and project-poster graphics are original CSS/SVG components written for ArjunOS. The Dock uses unmodified [Kora icons](https://github.com/bikass/kora/tree/ff8ee3ce96b7a7a27fb9db8a2c872840bb05a96e) under GPLv3. The SVG sources, file-by-file [attribution](../public/dock/NOTICE.txt), and [license](../public/dock/LICENSE.txt) ship together in `public/dock/`. No proprietary Apple artwork or system font file is bundled.
 
 ## Photography
 

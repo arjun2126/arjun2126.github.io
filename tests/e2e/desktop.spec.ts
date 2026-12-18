@@ -22,6 +22,22 @@ async function expectNoSeriousA11yViolations(page: Page, label: string) {
 }
 
 test.describe('ArjunOS desktop', () => {
+  test('loads every Dock artwork asset without changing the accessible controls', async ({ page }) => {
+    await page.goto('/');
+    const dock = page.getByRole('navigation', { name: 'Application dock' });
+    const icons = dock.locator('img');
+    await expect(icons).toHaveCount(11);
+    for (const icon of await icons.all()) {
+      await expect(icon).toHaveAttribute('src', /^\/dock\/[\w-]+\.svg$/);
+      await expect(icon).toHaveAttribute('alt', '');
+      await expect.poll(() =>
+        icon.evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0),
+      ).toBe(true);
+    }
+    await expect(dock.getByRole('button', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
+    await expect(dock.getByRole('link', { name: /GitHub profile in a new tab/ })).toHaveAttribute('href', 'https://github.com/arjun2126');
+  });
+
   test('opens Northgate above the fold and downloads the production résumé from Recruiter Mode', async ({ page }) => {
     await page.goto('/');
     const northgate = page.locator('.os-featured').getByRole('link', { name: /Northgate Motors/ });
