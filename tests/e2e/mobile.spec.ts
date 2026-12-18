@@ -18,6 +18,51 @@ const routes = [
 ];
 
 test.describe('mobile document mode', () => {
+  test('fits static headings and evidence cards on a 320px screen without JavaScript', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({
+      baseURL,
+      javaScriptEnabled: false,
+      viewport: { width: 320, height: 720 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      for (const path of ['/', '/projects/gotcare-ledger/']) {
+        await page.goto(path);
+        const heading = page.getByRole('heading', { level: 1 });
+        await expect(heading).toBeVisible();
+        expect(await heading.evaluate(el => el.getBoundingClientRect().height)).toBeLessThanOrEqual(110);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+      }
+      const evidence = page.locator('.st-evidence strong').filter({ hasText: 'Crossing-only' });
+      await expect(evidence).toBeVisible();
+      expect(await evidence.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('keeps recruiting and work available at narrow phone widths', async ({ page }) => {
+    for (const width of [320, 360, 375]) {
+      await page.setViewportSize({ width, height: 720 });
+      await page.goto('/');
+      const recruiter = page.getByRole('navigation', { name: 'Header' }).getByRole('link', { name: 'Recruiter' });
+      await expect(recruiter).toBeInViewport({ ratio: 1 });
+      await page.getByRole('link', { name: 'See the work' }).click();
+      await expect(page.getByRole('heading', { name: 'Featured Projects' })).toBeInViewport();
+      await recruiter.click();
+      await expect(page.getByRole('link', { name: 'Download résumé' })).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+  });
+
+  test('certification gallery has no serious automated violations', async ({ page }) => {
+    await page.goto('/certifications/');
+    await page.locator('.os-cert-card').first().waitFor();
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(results.violations.filter(issue => ['serious', 'critical'].includes(issue.impact ?? ''))).toEqual([]);
+  });
   test('renders the mobile experience without desktop windows', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('.mobile')).toBeVisible();

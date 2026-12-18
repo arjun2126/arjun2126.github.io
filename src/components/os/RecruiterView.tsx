@@ -59,9 +59,8 @@ export function RecruiterView({ standalone = false }: { standalone?: boolean }) 
           <div>
             <p className="os-recruiter__name">{recruiter.name}</p>
             <p className="os-recruiter__role">
-              {hero.headline}
               <span className="os-recruiter__location">
-                <MapPin size={10} aria-hidden="true" /> {professional.location}
+                <MapPin size={12} aria-hidden="true" /> {professional.location}
               </span>
             </p>
           </div>
@@ -108,31 +107,33 @@ export function RecruiterView({ standalone = false }: { standalone?: boolean }) 
                 <li key={detail}>{detail}</li>
               ))}
             </ul>
-            <div className="os-recruiter__selected">
-              <h3>Selected work</h3>
-              <div className="os-recruiter__selected-grid">
-                {featuredProjects.map((project) => (
-                  <AppLink key={project.slug} href={`/projects/${project.slug}/`}>
-                    <span>{project.name}</span>
-                    <ArrowUpRight size={12} aria-hidden="true" />
-                  </AppLink>
-                ))}
+            <div className="os-recruiter__references">
+              <div className="os-recruiter__selected">
+                <h3>Selected work</h3>
+                <div className="os-recruiter__selected-grid">
+                  {featuredProjects.map((project) => (
+                    <AppLink key={project.slug} href={`/projects/${project.slug}/`}>
+                      <span>{project.name}</span>
+                      <ArrowUpRight size={12} aria-hidden="true" />
+                    </AppLink>
+                  ))}
+                </div>
               </div>
-            </div>
-            <div className="os-recruiter__cert-summary">
-              <h3>Certifications</h3>
-              <ul>
-                {publicCertifications.map((certification) => (
-                  <li key={certification.id}>
-                    <Award size={12} aria-hidden="true" />
-                    <span>{certification.name}</span>
-                  </li>
-                ))}
-              </ul>
-              <AppLink className="os-recruiter__cert-link" href="/certifications/">
-                Credential gallery
-                <ArrowUpRight size={12} aria-hidden="true" />
-              </AppLink>
+              <div className="os-recruiter__cert-summary">
+                <h3>Certifications</h3>
+                <ul>
+                  {publicCertifications.map((certification) => (
+                    <li key={certification.id}>
+                      <Award size={12} aria-hidden="true" />
+                      <span>{certification.name}</span>
+                    </li>
+                  ))}
+                </ul>
+                <AppLink className="os-recruiter__cert-link" href="/certifications/">
+                  Credential gallery
+                  <ArrowUpRight size={12} aria-hidden="true" />
+                </AppLink>
+              </div>
             </div>
             <p className="os-recruiter__availability">
               {professional.location} · {professional.availability}

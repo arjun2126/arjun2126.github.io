@@ -1,4 +1,5 @@
-import { BatteryMedium, ChevronRight, Search, Wifi } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { Spotlight } from './Spotlight';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { featuredProjects } from '../../content/projects';
 import { profile } from '../../content/profile';
@@ -19,9 +20,11 @@ interface Menu {
 }
 
 export function MenuBar({
+  activeTitle,
   onMinimizeAll,
   onRestoreAll,
 }: {
+  activeTitle: string;
   onMinimizeAll: () => void;
   onRestoreAll: () => void;
 }) {
@@ -41,7 +44,10 @@ export function MenuBar({
       if (!barRef.current?.contains(event.target as Node)) setOpen(null);
     };
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(null);
+      if (event.key === 'Escape') {
+        barRef.current?.querySelector<HTMLButtonElement>('.is-open')?.focus();
+        setOpen(null);
+      }
     };
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
@@ -58,9 +64,14 @@ export function MenuBar({
     }, 60);
   };
 
+  const closeMenu = () => {
+    barRef.current?.querySelector<HTMLButtonElement>('.os-menu__button.is-open')?.focus();
+    setOpen(null);
+  };
+
   const menus: Menu[] = [
     {
-      label: 'ArjunOS',
+      label: 'Portfolio',
       items: [
         { label: 'About this portfolio', href: '/about/' },
         { label: 'Walkthrough', href: '/walkthrough/' },
@@ -152,21 +163,33 @@ export function MenuBar({
   return (
     <header className="os-menubar" ref={barRef}>
       <div className="os-menubar__left">
-        <AppLink href="/" className="os-menubar__brand">
+        <AppLink href="/" className="os-menubar__brand" title="Back to ArjunOS home">
           <OsMark size="sm" />
-          <span>ArjunOS</span>
+          <span>{activeTitle}</span>
         </AppLink>
 
         <nav className="os-menubar__menus" aria-label="Desktop menu">
           {menus.map((menu) => {
             const openMenu = open === menu.label;
             return (
-              <div className="os-menu" key={menu.label}>
+              <div className="os-menu" key={menu.label} onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setOpen(null);
+              }}>
                 <button
                   type="button"
                   className={`os-menu__button${openMenu ? ' is-open' : ''}`}
                   aria-expanded={openMenu}
                   aria-haspopup="menu"
+                  onKeyDown={(event) => {
+                    if (!['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) return;
+                    event.preventDefault();
+                    const parent = event.currentTarget.parentElement;
+                    setOpen(menu.label);
+                    requestAnimationFrame(() => {
+                      const items = parent?.querySelectorAll<HTMLElement>('[role="menuitem"]');
+                      if (items) items[event.key === 'ArrowUp' ? items.length - 1 : 0]?.focus();
+                    });
+                  }}
                   onClick={() => setOpen(openMenu ? null : menu.label)}
                 >
                   {menu.label}
@@ -190,11 +213,11 @@ export function MenuBar({
                           {...(item.external
                             ? { target: '_blank', rel: 'noreferrer noopener' }
                             : {})}
-                          onClick={() => setOpen(null)}
+                          onClick={closeMenu}
                         >
                           {item.label}
                           {item.external ? (
-                            <ChevronRight size={12} aria-hidden="true" />
+                            <ArrowUpRight size={14} strokeWidth={1.8} aria-hidden="true" />
                           ) : null}
                         </AppLink>
                       ) : (
@@ -204,8 +227,8 @@ export function MenuBar({
                           className="os-menu__item"
                           key={item.label}
                           onClick={() => {
+                            closeMenu();
                             item.action?.();
-                            setOpen(null);
                           }}
                         >
                           {item.label}
@@ -221,21 +244,7 @@ export function MenuBar({
       </div>
 
       <div className="os-menubar__status">
-        <span className="os-menubar__icon" aria-hidden="true">
-          <Wifi size={15} strokeWidth={1.9} />
-        </span>
-        <button
-          type="button"
-          className="os-menubar__icon"
-          aria-label="Search projects"
-          title="Search projects"
-          onClick={focusSearch}
-        >
-          <Search size={15} strokeWidth={1.9} aria-hidden="true" />
-        </button>
-        <span className="os-menubar__icon" aria-hidden="true">
-          <BatteryMedium size={17} strokeWidth={1.8} />
-        </span>
+        <Spotlight />
         <span className="os-menubar__clock">
           {date} <span aria-hidden="true">·</span> {time}
         </span>

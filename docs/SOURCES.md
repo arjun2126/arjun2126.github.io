@@ -1,5 +1,30 @@
 # Verified sources
 
+## Premium release preflight — 18 December 2026
+
+- [Apple trademark and copyright guidelines](https://www.apple.com/legal/intellectual-property/guidelinesfor3rdparties.html),
+  “Unauthorized Use of Apple Trademarks”, item 2: express written license required to use
+  Apple-owned icons on a website. [Apple Rights and Permissions](https://www.apple.com/legal/intellectual-property/rightsandpermissions.html)
+  is the request channel; no license has been established for ArjunOS.
+- npm reported [Vite GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7)
+  and [semver GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
+  The lockfile patch cleared both in `npm audit`.
+
+## Desktop icons — 18 December 2026
+
+Original Dock illustrations: `src/components/os/DockIcon.tsx`. GitHub and navigation symbols
+use the existing `lucide-react` package. No additional icon assets or packages imported.
+
+## Desktop polish — 18 December 2026
+
+- [Portfolio main at 1c65983](https://github.com/arjun2126/arjun2126.github.io/commit/1c6598300112cb9d10e86dc749fba29dfbe45a2a) matched the local committed source tree.
+  Existing `src/content` registries and approved public media supply the homepage, search and recruiter view.
+- Read-only workflow reference: [README](https://github.com/51bodila/101-percent-of-astra-6.3/blob/main/README.md),
+  [task brief](https://github.com/51bodila/101-percent-of-astra-6.3/blob/main/skills/astra-task-brief/SKILL.md),
+  [UI](https://github.com/51bodila/101-percent-of-astra-6.3/blob/main/skills/astra-ui/SKILL.md),
+  [verification](https://github.com/51bodila/101-percent-of-astra-6.3/blob/main/skills/astra-verify-done/SKILL.md).
+  Adapted to the supplied visual brief and local Playwright workflow. No external installers or scripts used.
+
 ## Northgate Salesforce Platform gallery — 12 November 2026
 
 - Owner source: https://github.com/arjun2126/northgate-motors-demo#salesforce-platform-gallery

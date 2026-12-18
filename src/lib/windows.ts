@@ -33,6 +33,8 @@ export interface WindowState {
   rect: Rect;
   z: number;
   minimized: boolean;
+  autoMinimized?: boolean;
+  homeCompanion?: boolean;
   maximized: boolean;
 }
 
@@ -41,7 +43,7 @@ export interface Viewport {
   height: number;
 }
 
-export const MENU_HEIGHT = 44;
+export const MENU_HEIGHT = 34;
 export const DOCK_SPACE = 96;
 const STAGE_MARGIN = 48;
 const STAGE_TOP = 16;
@@ -49,6 +51,7 @@ const STAGE_BOTTOM = 16;
 const COLUMN_GAP = 18;
 const WINDOW_GAP = 16;
 const COMPACT_WIDTH = 1080;
+const COMPANION_MAX_WIDTH = 440;
 
 type Variant = 'home' | 'focus';
 
@@ -59,16 +62,16 @@ function clamp(value: number, min: number, max: number): number {
 function stageSize(viewport: Viewport): { width: number; height: number } {
   return {
     width: Math.max(320, viewport.width),
-    height: Math.max(360, viewport.height - MENU_HEIGHT - DOCK_SPACE),
+    height: Math.max(120, viewport.height - MENU_HEIGHT - DOCK_SPACE),
   };
 }
 
-function isCompact(stage: { width: number }): boolean {
-  return stage.width < COMPACT_WIDTH;
+function isCompact(stage: { width: number; height: number }): boolean {
+  return stage.width < COMPACT_WIDTH || stage.height < 560;
 }
 
 function rightColumnWidth(stage: { width: number }): number {
-  return clamp(stage.width * 0.266, 356, 440);
+  return clamp(stage.width * 0.266, 356, COMPANION_MAX_WIDTH);
 }
 
 function mainRect(stage: { width: number; height: number }): Rect {
@@ -216,18 +219,22 @@ function windowRect(
   return createWindowRect(kind, viewport, variant);
 }
 
-export function initialWindows(route: Route, viewport: Viewport): WindowState[] {
-  const compact = isCompact(stageSize(viewport));
-  return routeWindows(route).map((entry, index) => ({
+function createWindow(entry: ReturnType<typeof routeWindows>[number], route: Route, viewport: Viewport, z: number): WindowState {
+  const homeCompanion = route.kind === 'home' && (entry.kind === 'recruiter' || entry.kind === 'salesforce');
+  const compact = homeCompanion && isCompact(stageSize(viewport));
+  return {
     ...entry,
     rect: windowRect(entry.kind, route, viewport),
-    z: index + 1,
-    minimized:
-      route.kind === 'home' &&
-      compact &&
-      (entry.kind === 'recruiter' || entry.kind === 'salesforce'),
+    z,
+    minimized: compact,
+    autoMinimized: compact,
+    homeCompanion,
     maximized: false,
-  }));
+  };
+}
+
+export function initialWindows(route: Route, viewport: Viewport): WindowState[] {
+  return routeWindows(route).map((entry, index) => createWindow(entry, route, viewport, index + 1));
 }
 
 export function reconcileWindows(
@@ -239,43 +246,43 @@ export function reconcileWindows(
   const desiredIds = new Set(desired.map((entry) => entry.id));
   const retained = current.filter((win) => desiredIds.has(win.id));
   const byId = new Map(retained.map((win) => [win.id, win]));
-  const compact = isCompact(stageSize(viewport));
   let z = nextZ(retained);
 
   const next = desired.map((entry) => {
     const existing = byId.get(entry.id);
-    if (existing) return existing;
-    return {
-      ...entry,
-      rect: windowRect(entry.kind, route, viewport),
-      z: z++,
-      minimized:
-        route.kind === 'home' &&
-        compact &&
-        (entry.kind === 'recruiter' || entry.kind === 'salesforce'),
-      maximized: false,
-    };
+    // The Salesforce detail route and the home companion have different geometry.
+    if (existing) {
+      if (entry.kind !== 'salesforce' || (route.kind === 'home') === existing.homeCompanion) {
+        return existing;
+      }
+    }
+    return createWindow(entry, route, viewport, z++);
   });
 
-  const primaryId = desired[desired.length - 1]?.id;
+  const primaryId = route.kind === 'home' ? 'projects' : desired.at(-1)?.id;
   return next.map((win) =>
-    win.id === primaryId ? { ...win, minimized: false, z: nextZ(next) } : win,
+    win.id === primaryId ? { ...win, minimized: false, autoMinimized: false, z: nextZ(next) } : win,
   );
 }
 
 export function resizeWindows(windows: WindowState[], viewport: Viewport): WindowState[] {
   const stage = stageSize(viewport);
   return windows.map((win) => {
-    if (win.maximized) return win;
-    const homeLayout = windows.some((entry) => entry.kind === 'recruiter');
     if (win.kind === 'projects') {
       return { ...win, rect: createWindowRect('projects', viewport) };
     }
-    if (homeLayout && (win.kind === 'recruiter' || win.kind === 'salesforce')) {
-      return { ...win, rect: createWindowRect(win.kind, viewport, 'home') };
+    if (win.homeCompanion) {
+      const compact = isCompact(stage);
+      const autoMinimized = compact && (win.autoMinimized || (!win.minimized && win.rect.width <= COMPANION_MAX_WIDTH));
+      return {
+        ...win,
+        rect: createWindowRect(win.kind, viewport, 'home'),
+        minimized: autoMinimized || (win.minimized && !win.autoMinimized),
+        autoMinimized,
+      };
     }
     const width = Math.min(win.rect.width, Math.max(320, stage.width - STAGE_MARGIN * 2));
-    const height = Math.min(win.rect.height, Math.max(320, stage.height - 12));
+    const height = Math.min(win.rect.height, stage.height - 12);
     const x = clamp(win.rect.x, 0, Math.max(0, stage.width - width));
     const y = clamp(win.rect.y, 0, Math.max(0, stage.height - height));
     return { ...win, rect: { x, y, width, height } };
@@ -283,7 +290,7 @@ export function resizeWindows(windows: WindowState[], viewport: Viewport): Windo
 }
 
 export function focusWindow(windows: WindowState[], id: WindowId): WindowState[] {
-  if (!windows.some((win) => win.id === id)) return windows;
+  if (topWindow(windows)?.id === id || !windows.some((win) => win.id === id)) return windows;
   const z = nextZ(windows);
   return windows.map((win) => (win.id === id ? { ...win, z } : win));
 }
@@ -293,12 +300,12 @@ export function closeWindow(windows: WindowState[], id: WindowId): WindowState[]
 }
 
 export function minimizeWindow(windows: WindowState[], id: WindowId): WindowState[] {
-  return windows.map((win) => (win.id === id ? { ...win, minimized: true, maximized: false } : win));
+  return windows.map((win) => (win.id === id ? { ...win, minimized: true, autoMinimized: false } : win));
 }
 
 export function restoreWindow(windows: WindowState[], id: WindowId): WindowState[] {
   const z = nextZ(windows);
-  return windows.map((win) => (win.id === id ? { ...win, minimized: false, z } : win));
+  return windows.map((win) => (win.id === id ? { ...win, minimized: false, autoMinimized: false, z } : win));
 }
 
 export function toggleMaximize(windows: WindowState[], id: WindowId): WindowState[] {

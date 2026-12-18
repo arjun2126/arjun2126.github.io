@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Award, IdCard, Rocket, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Award, IdCard, FolderOpen, ShieldCheck } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import {
   certificationStatus,
@@ -24,7 +24,6 @@ export function HomeView() {
           <img src="/wallpaper-alpine.webp" alt="" width="2400" height="1573" decoding="async" />
         </div>
         <div className="os-hero__copy">
-          <p className="os-hero__eyebrow">{hero.eyebrow}</p>
           <h1
             className="os-hero__title"
             id="os-welcome"
@@ -38,11 +37,9 @@ export function HomeView() {
             </span>
           </h1>
           <p className="os-hero__headline">{hero.headline}</p>
-          <p className="os-hero__statement">{profile.headline}</p>
-          <p className="os-hero__intro">{profile.intro}</p>
           <div className="os-hero__actions">
             <AppLink className="os-button os-button--primary" href={hero.primaryAction.href}>
-              <Rocket size={15} aria-hidden="true" />
+              <FolderOpen size={16} aria-hidden="true" />
               {hero.primaryAction.label}
             </AppLink>
             <AppLink className="os-button os-button--glass" href={hero.secondaryAction.href}>
@@ -56,7 +53,30 @@ export function HomeView() {
         </div>
       </section>
 
+      <section className="os-featured" aria-labelledby="os-featured-title">
+        <SectionHeading
+          id="os-featured-title"
+          action={
+            <AppLink className="os-text-link" href="/projects/">
+              View All Projects
+              <ArrowRight size={14} aria-hidden="true" />
+            </AppLink>
+          }
+        >
+          Featured Projects
+        </SectionHeading>
+        <div className="os-featured__grid">
+          {featuredProjects.map((project, index) => (
+            <ProjectGridCard key={project.slug} project={project} priority={index < 2} />
+          ))}
+        </div>
+      </section>
+
       <section className="os-competencies" aria-label="Core capabilities">
+        <SectionHeading action={<AppLink className="os-text-link" href="/skills/">All skills <ArrowRight size={14} /></AppLink>}>
+          Skills
+        </SectionHeading>
+        <p>{profile.intro}</p>
         {competencies.map((competency) => (
           <AppLink
             key={competency.id}
@@ -133,24 +153,6 @@ export function HomeView() {
         </p>
       </section>
 
-      <section className="os-featured" aria-labelledby="os-featured-title">
-        <SectionHeading
-          id="os-featured-title"
-          action={
-            <AppLink className="os-text-link" href="/projects/">
-              View All Projects
-              <ArrowRight size={14} aria-hidden="true" />
-            </AppLink>
-          }
-        >
-          Featured Projects
-        </SectionHeading>
-        <div className="os-featured__grid">
-          {featuredProjects.map((project, index) => (
-            <ProjectGridCard key={project.slug} project={project} priority={index < 2} />
-          ))}
-        </div>
-      </section>
     </div>
   );
 }

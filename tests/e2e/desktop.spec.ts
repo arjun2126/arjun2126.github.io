@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { strToU8, zipSync } from 'fflate';
 import sharp from 'sharp';
+import { readFile } from 'node:fs/promises';
 
 function docxFixture() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t># Arjun Subramanya</w:t></w:r></w:p><w:p><w:r><w:t>Salesforce developer and administrator building business systems, analytics, and AI-assisted workflows with documented delivery.</w:t></w:r></w:p></w:body></w:document>`;
@@ -21,6 +22,58 @@ async function expectNoSeriousA11yViolations(page: Page, label: string) {
 }
 
 test.describe('ArjunOS desktop', () => {
+  test('opens Northgate above the fold and downloads the production résumé from Recruiter Mode', async ({ page }) => {
+    await page.goto('/');
+    const northgate = page.locator('.os-featured').getByRole('link', { name: /Northgate Motors/ });
+    await expect(northgate).toBeInViewport({ ratio: 1 });
+    await northgate.click();
+    await expect(page.getByRole('dialog', { name: 'Northgate Motors' })).toBeVisible();
+    await page.goBack();
+    await page.locator('.os-hero').getByRole('link', { name: 'Recruiter Mode' }).click();
+    await expect(page).toHaveURL(/\/recruiter\/$/);
+    const pending = page.waitForEvent('download');
+    await page.getByRole('link', { name: 'Download résumé' }).click();
+    const download = await pending;
+    expect(download.suggestedFilename()).toBe('Arjun-Subramanya-Resume.pdf');
+    const bytes = await readFile(await download.path());
+    expect(bytes.subarray(0, 5).toString()).toBe('%PDF-');
+    expect(bytes.equals(await readFile('dist/resume/arjun-subramanya-resume.pdf'))).toBe(true);
+  });
+
+  test('menu and Spotlight support keyboard selection and focus restoration', async ({ page }) => {
+    await page.goto('/');
+    const menu = page.getByRole('button', { name: 'Window', exact: true });
+    await menu.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('menuitem', { name: 'Minimize all windows' })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('menuitem', { name: 'Restore all windows' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeFocused();
+    await menu.press('ArrowDown');
+    await expect(page.getByRole('menuitem').first()).toBeFocused();
+    await page.keyboard.press('Control+k');
+    const search = page.getByRole('combobox', { name: 'Search portfolio' });
+    await expect(search).toBeFocused();
+    await search.press('ArrowUp');
+    await search.fill('s');
+    await expect(page.getByRole('option', { selected: true })).toBeInViewport({ ratio: 1 });
+    await search.fill('no-match-example');
+    await expect(page.getByText(/No matches/)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeFocused();
+    await page.keyboard.press('Meta+k');
+    await search.fill('Apex');
+    await expect(page.getByRole('option', { name: /Skills/ })).toBeVisible();
+    await search.fill('Salesforce Certified');
+    await expect(page.getByRole('option', { name: /Certification$/ })).toHaveCount(4);
+    await search.press('ArrowDown');
+    await expect(search).toHaveAttribute('aria-activedescendant', 'match-1');
+    await expectNoSeriousA11yViolations(page, 'Spotlight');
+    await search.press('Enter');
+    await expect(page).toHaveURL(/\/certifications\/$/);
+  });
+
   test('composes the main, recruiter and Salesforce windows', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('.window')).toHaveCount(3);
@@ -92,6 +145,90 @@ test.describe('ArjunOS desktop', () => {
 });
 
 test.describe('window lifecycle', () => {
+  test('refits the main window when the display shrinks during a drag', async ({ page }) => {
+    await page.goto('/');
+    const frame = page.locator('[data-window="projects"]');
+    const bar = frame.locator('.window__bar');
+    await bar.hover();
+    await page.mouse.down();
+    await expect(frame).toHaveClass(/is-dragging/);
+    await page.setViewportSize({ width: 1440, height: 590 });
+    await page.mouse.move(520, 200, { steps: 4 });
+    await page.mouse.up();
+    await expect(frame).toBeInViewport({ ratio: 1 });
+    const dock = page.getByRole('navigation', { name: 'Application dock' });
+    await expect.poll(async () => {
+      const bounds = (await frame.boundingBox())!;
+      return bounds.y + bounds.height <= (await dock.boundingBox())!.y;
+    }).toBe(true);
+    await expect(frame.getByRole('button', { name: 'Close ArjunOS' })).toBeInViewport({ ratio: 1 });
+  });
+
+  test('Projects leaves the case study in one click even if the main window is minimized', async ({ page }) => {
+    await page.goto('/projects/northgate-motors/');
+    const main = page.locator('[data-window="projects"]');
+    await main.getByRole('button', { name: 'Minimize ArjunOS' }).click();
+    await expect(main).toHaveAttribute('aria-hidden', 'true');
+    const projects = page.getByRole('navigation', { name: 'Application dock' }).getByRole('button', { name: 'Projects', exact: true });
+    await expect(projects).toHaveAttribute('aria-current', 'page');
+    await projects.click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(main).toHaveClass(/is-active/);
+  });
+
+  test('refits the Salesforce companion even after closing Recruiter Mode', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Close Recruiter Mode' }).click();
+    const salesforce = page.locator('[data-window="salesforce"]');
+    await page.setViewportSize({ width: 960, height: 760 });
+    await expect(salesforce).toHaveAttribute('aria-hidden', 'true');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(salesforce).not.toHaveAttribute('aria-hidden', 'true');
+    await expect(salesforce).toBeInViewport({ ratio: 1 });
+  });
+
+  test('keeps keyboard focus on Window after minimizing and restoring all windows', async ({ page }) => {
+    await page.goto('/');
+    const menu = page.getByRole('button', { name: 'Window', exact: true });
+    await menu.press('ArrowDown');
+    await page.getByRole('menuitem', { name: 'Minimize all windows' }).press('Enter');
+    await expect(menu).toBeFocused();
+    await expect(page.locator('.window.is-minimized')).toHaveCount(3);
+    await menu.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.getByRole('menuitem', { name: 'Restore all windows' }).press('Enter');
+    await expect(menu).toBeFocused();
+    await expect(page.locator('.window.is-minimized')).toHaveCount(0);
+  });
+
+  test('bounds drag, raises focused windows and refits maximized restore geometry', async ({ page }) => {
+    await page.goto('/');
+    const frame = page.locator('[data-window="recruiter"]');
+    const bar = frame.locator('.window__bar');
+    await bar.hover();
+    await page.mouse.down();
+    await page.mouse.move(1439, 899, { steps: 6 });
+    await page.mouse.up();
+    await expect(frame).toHaveClass(/is-active/);
+    const dock = (await page.locator('.os-dock').boundingBox())!;
+    const rect = (await frame.boundingBox())!;
+    expect(rect.x + rect.width).toBeLessThanOrEqual(1440);
+    expect(rect.y + rect.height).toBeLessThanOrEqual(dock.y);
+    await bar.dblclick();
+    await expect(frame).toHaveClass(/is-maximized/);
+    await bar.dblclick();
+    await expect(frame).not.toHaveClass(/is-maximized/);
+    const main = page.locator('[data-window="projects"]');
+    await main.locator('.traffic__button--maximize').focus();
+    await expect(main).toHaveClass(/is-active/);
+    await page.keyboard.press('Enter');
+    await page.setViewportSize({ width: 960, height: 760 });
+    await main.getByRole('button', { name: 'Restore ArjunOS' }).click();
+    await expect(main).toBeInViewport({ ratio: 1 });
+    await expect(frame).toHaveAttribute('aria-hidden', 'true');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(frame).not.toHaveAttribute('aria-hidden', 'true');
+  });
   test('minimizes, restores, maximizes, restores and closes every window', async ({ page }) => {
     await page.goto('/');
     const main = page.locator('.window[data-window="projects"]');

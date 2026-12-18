@@ -31,7 +31,7 @@ export function ProjectFilterBar({
           type="search"
           value={filters.query}
           onChange={(event) => onChange({ ...filters, query: event.target.value })}
-          placeholder="Search projects, stack or evidence"
+          placeholder={compact ? 'Search projects or skills' : 'Search projects, stack or evidence'}
           autoComplete="off"
           aria-describedby="project-result-count"
         />
@@ -46,7 +46,7 @@ export function ProjectFilterBar({
           </button>
         ) : (
           <kbd className="filter-bar__kbd" aria-hidden="true">
-            ⌘K
+            /
           </kbd>
         )}
       </div>
