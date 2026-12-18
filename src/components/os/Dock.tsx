@@ -1,4 +1,3 @@
-import { Github } from 'lucide-react';
 import { DockIcon, type DockApp } from './DockIcon';
 import type { AppRoute } from '../../lib/router';
 import { isLocalEnvironment } from '../../lib/local';
@@ -75,7 +74,7 @@ export function Dock({
           aria-label="Open Arjun Subramanya’s GitHub profile in a new tab"
         >
           <span className="os-dock__icon os-dock__icon--github">
-            <Github size={27} strokeWidth={1.7} aria-hidden="true" />
+            <DockIcon app="github" />
           </span>
           <span className="os-dock__tooltip" role="tooltip">
             GitHub ↗

@@ -335,14 +335,6 @@
   place-items: center;
   width: 46px;
   height: 46px;
-  border-radius: 12px;
-  color: #f1f6fc;
-  background: linear-gradient(165deg, #56616e, #303945 62%, #252c36);
-  border: 1px solid #ffffff38;
-  box-shadow:
-    0 2px 4px #0005,
-    inset 0 1px 0 #ffffff38,
-    inset 0 -1px 0 #0004;
   transition: filter 0.18s ease, transform 0.16s var(--ease-out);
 }
 
@@ -350,13 +342,13 @@
   filter: brightness(1.08);
 }
 
-.os-dock__icon svg {
-  filter: drop-shadow(0 1px 1px #06152880);
+.os-dock__icon img {
+  display: block;
+  object-fit: contain;
 }
 
 .os-dock__icon--github {
   margin-bottom: 7px;
-  background: linear-gradient(165deg, #383f49, #171b22);
 }
 
 .os-dock__app.is-minimized .os-dock__icon {

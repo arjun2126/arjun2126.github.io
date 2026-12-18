@@ -88,6 +88,19 @@
     "public/projects/northgate-motors-demo/salesforce-platform/loyalty/loyalty-transaction-details.jpg": "75686ae1c86f115916d79c3f2d31c6e0c14a9b1747e39acd596ac96d994fd9a1",
     "public/projects/northgate-motors-demo/salesforce-platform/analytics/pipeline-by-stage-report.jpg": "e6f34e20eb80baf077e66a2bd0b45ee9048046e05ec3ab94fca861f3cc1942e2",
     "public/projects/northgate-motors-demo/salesforce-platform/analytics/executive-operations-dashboard.jpg": "bdc047c9fdbbc305a75aac2a572d4b4bc031e3b40b44d1719d318ac0f1d57736",
-    "public/projects/northgate-motors-demo/salesforce-platform/analytics/sales-pipeline-dashboard.jpg": "15ffa1d2aadc9f717b0b5e178f92db21944d649524b4921d3f00e17f0805cbe2"
+    "public/projects/northgate-motors-demo/salesforce-platform/analytics/sales-pipeline-dashboard.jpg": "15ffa1d2aadc9f717b0b5e178f92db21944d649524b4921d3f00e17f0805cbe2",
+    "public/dock/about.svg": "a27a588472eea37cb0e2215dfa5cfb4e46641d37fddb94c74238f069efc775b3",
+    "public/dock/applications-development.svg": "47d29d58c6b01cfc74d0a21d0d95973437110de85509dbb4aa4338860dcad94d",
+    "public/dock/applications-science.svg": "b99019f0c7ad86bbc521e368b70cda3b2b750919665297b291aec5f30503101f",
+    "public/dock/certifications.svg": "4cd8090586623f7367dc400cc5525d7e4ed72fe53051b9946b488523841ba653",
+    "public/dock/content.svg": "1d294749ea19ae50f2cf6e38c7fb1299b485e929097f6fbfca5d6274c6c03bd0",
+    "public/dock/document-viewer.svg": "b1bfea6a913c59399fc060a75e1a494e7749608d4309a6080f4fe568f7e34752",
+    "public/dock/experience.svg": "73a63548afd7860c192af86c165a392faf41cdffb1cdac7615c64c1523e67f2f",
+    "public/dock/projects.svg": "f948ff292cbe7d24080cc970e78c467cc3dabdcce26ff63a00d092eec3f9cabb",
+    "public/dock/recruiter.svg": "2d5230a8e1c6c0a236a9827e231578b19a40e9167574846287fa1df62d65751e",
+    "public/dock/salesforce.svg": "9158c67264ce718cb53cc6b1073a8fa284bc1a85d04650705d455218e841d020",
+    "public/dock/skills.svg": "c316f441433138aaa9bd500d31ac4c7c918e0901bf2f7906fd8d2798e900cbb6",
+    "public/dock/LICENSE.txt": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "public/dock/NOTICE.txt": "20bcb223b0c4b5ae0651399b42ae5041f0b8567d19eec7424a62d122559a2e4a"
   }
 }

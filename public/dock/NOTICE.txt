@@ -1,0 +1,17 @@
+ArjunOS Dock artwork from the Kora icon theme by bikass and contributors.
+Source: https://github.com/bikass/kora/tree/ff8ee3ce96b7a7a27fb9db8a2c872840bb05a96e
+License: GNU General Public License version 3 (see LICENSE.txt).
+The original SVG source is included unmodified; some filenames are shortened.
+
+Local filename                  Original file in kora/apps/scalable/
+projects.svg                    file-manager-blue.svg
+salesforce.svg                  web-browser.svg
+recruiter.svg                   mail_generic.svg
+applications-science.svg        applications-science.svg
+experience.svg                  gnome-todo.svg
+certifications.svg              seahorse.svg
+skills.svg                      accessories-dictionary.svg
+document-viewer.svg             document-viewer.svg
+about.svg                       addressbook.svg
+content.svg                     stock_notes.svg
+applications-development.svg    applications-development.svg
